@@ -1,5 +1,7 @@
 from sqlalchemy import Column, Integer, String, Text, DateTime, func, Index, text, ForeignKey
+from sqlalchemy.orm import relationship
 from app.database import Base
+from sqlalchemy.dialects.postgresql import JSONB
 
 
 class Users(Base):
@@ -81,3 +83,47 @@ class CommentReactions(Base):
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     reaction = Column(String(10), nullable=False)  # "like" or "dislike"
     created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
+class Media(Base):
+    __tablename__ = "media"
+
+    id = Column(Integer, primary_key=True, index=True)
+    filename = Column(String(255), nullable=False)
+    url = Column(Text, nullable=False)
+    mime_type = Column(String(100), nullable=True)
+    width = Column(Integer, nullable=True)
+    height = Column(Integer, nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
+class SiteSettings(Base):
+    __tablename__ = "site_settings"
+
+    key = Column(String(50), primary_key=True)
+    data = Column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
+    updated_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
+
+
+class Services(Base):
+    __tablename__ = "services"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String(255), nullable=False)
+    image_id = Column(Integer, ForeignKey("media.id", ondelete="SET NULL"), nullable=True, index=True)
+    position = Column(Integer, nullable=False, server_default="0")
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
+    image = relationship("Media")
+
+
+class Dividers(Base):
+    __tablename__ = "dividers"
+
+    id = Column(Integer, primary_key=True, index=True)
+    text = Column(Text, nullable=False)
+    image_id = Column(Integer, ForeignKey("media.id", ondelete="SET NULL"), nullable=True, index=True)
+    position = Column(Integer, nullable=False, server_default="0")
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
+    image = relationship("Media")
